@@ -1,0 +1,9 @@
+#!/bin/bash
+
+set -e
+
+# Check the usage examples of README.md with doc-cli-test (https://pypi.org/project/doc-cli-test/).
+# The examples tagged hardware need a managed hub attached to the machine; run it without the
+# option below to check those too.
+cd "$(dirname "$0")"
+exec cli-test --disable-tag hardware "$@" README.md

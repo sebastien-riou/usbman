@@ -75,50 +75,61 @@ to do to it.
 ### Select the device
 `--device` is optional: leave it out and `usbman` finds the hub on its own, so all the examples
 below work the same way without it.
+<!-- cli-test tags=hardware -->
 ````
-usbman
+$ usbman
 ````
 Give it when you have more than one managed hub, or when `usbman` tells you it could not find
 one:
+<!-- cli-test tags=hardware -->
 ````
-usbman --device /dev/ttyUSB0
+$ usbman --device /dev/ttyUSB0
 ````
 Detection only reads USB identifiers, it never sends anything to a device, so whatever you have
 plugged into the hub is left alone. It needs Linux, and it needs your hub model to be known —
 see [AUTO-DETECT.md](AUTO-DETECT.md) if it does not find your hub.
 
 ### Check the version
+<!-- cli-test -->
 ````
-usbman --version
+$ usbman --version
 ````
 Through `--connect` this reports the version of the server, which is the one actually driving
 the hub.
 
 ### Display the current state
 This list the channels which are ON:
+<!-- cli-test tags=hardware -->
 ````
-usbman --device /dev/ttyUSB0
+$ usbman --device /dev/ttyUSB0
 ````
 
 ### Turn some channels on or off
-`switch` turns channels on and off, leaving every other channel as it was:
+`switch` turns channels on and off, leaving every other channel as it was — here 1 and 5 go on,
+then off again:
+<!-- cli-test tags=hardware -->
 ````
-usbman switch --on 1 5          # 1 and 5 on, whatever the others are doing
-usbman switch --off 1 5         # and off again
-usbman switch --on 1 --off 3    # both at once, in one operation
+$ usbman switch --on 1 5
+$ usbman switch --off 1 5
+$ usbman switch --on 1 --off 3
 ````
+`--on` and `--off` can be given together, switching both ways in one operation.
 There is a shorthand for this, which is what you will type most of the time:
+<!-- cli-test tags=hardware -->
 ````
-usbman +1 +5        # same as: usbman switch --on 1 5
-usbman -3           # same as: usbman switch --off 3
-usbman +1 +2 -3     # same as: usbman switch --on 1 2 --off 3
+$ usbman +1 +5
+$ usbman -3
+$ usbman +1 +2 -3
 ````
+The shorthand says the same thing: `usbman +1 +5` is `usbman switch --on 1 5`, `usbman -3` is
+`usbman switch --off 3`, and `usbman +1 +2 -3` is `usbman switch --on 1 2 --off 3`.
 `all` stands for every channel of the hub, so `usbman -all` turns everything off.
 
 ### Decide the state of every channel at once
 `only` is absolute: the channels you list end up on and **every other one ends up off**.
+<!-- cli-test tags=hardware -->
 ````
-usbman only 2 3 5     # exactly these three, whatever the hub was doing before
+$ usbman only 2 3 5
 ````
 `only 1 5` and `switch --on 1 5` are the pair worth keeping straight: the first decides every
 channel, the second touches only the ones you name.
@@ -129,9 +140,10 @@ channel, the second touches only the ones you name.
 
 ### Reset some channels
 `reset` turns channels off and back on again, power cycling whatever is plugged into them:
+<!-- cli-test tags=hardware -->
 ````
-usbman reset 1 5 --toff 0.5     # held off for half a second
-usbman reset all                # power cycle the whole hub
+$ usbman reset 1 5 --toff 0.5
+$ usbman reset all
 ````
 `--toff` is how long they stay off, one second by default. Note that the reset channels are all
 **on** when the command returns, whether they were on or off to begin with, and even when it is
@@ -141,12 +153,14 @@ interrupted: Ctrl-C while they are off turns them back on at once.
 The hub can store a state in its flash and come up in that state after a power down. `--save`
 stores whatever state the command ends up with, so this turns channels 1 and 5 on and makes
 that the state the hub powers up with:
+<!-- cli-test tags=hardware -->
 ````
-usbman switch --on 1 5 --save
+$ usbman switch --on 1 5 --save
 ````
 `save` on its own stores the state the hub is currently in:
+<!-- cli-test tags=hardware -->
 ````
-usbman save
+$ usbman save
 ````
 As an option it applies last, so `reset 1 --save` stores the state left by the reset, in which
 the reset channel is on. A `usbman` server refuses both unless it was started with
@@ -155,12 +169,14 @@ the reset channel is on. A `usbman` server refuses both unless it was started wi
 ### Name a device instead of a channel
 Anywhere a channel number is accepted, you can instead name a device plugged into the hub and
 let `usbman` work out which channel powers it:
+<!-- cli-test tags=hardware -->
 ````
-usbman reset /dev/ttyACM0                             # power cycle whatever that board is
-usbman reset myboard                                  # the same board, by the name you gave it
-usbman channel-of /dev/ttyACM0                        # just print the channel
-usbman switch --off /dev/ttyACM0 3                    # mixed with plain channel numbers
+$ usbman reset /dev/ttyACM0
+$ usbman reset myboard
+$ usbman channel-of /dev/ttyACM0
+$ usbman switch --off /dev/ttyACM0 3
 ````
+A device name mixes with plain channel numbers, as in the last line above.
 Four ways to name a device, all equivalent:
 
 | Form | Example |
@@ -197,15 +213,18 @@ socket to socket; [NOTES.md](NOTES.md) describes how to add a model.
 ### Find the /dev path to give another tool
 The other way round from `--channel-of`: name a channel and get the serial port on it, so you
 can hand it to whatever talks to the board.
+<!-- cli-test tags=hardware -->
 ````
 $ usbman path-of 4
 /dev/ttyACM0
-$ usbman path-of numaker           # a nickname or a serial number names the channel too
+$ usbman path-of numaker
 /dev/ttyACM0
-$ screen $(usbman path-of numaker) 115200
 ````
+A nickname or a serial number names the channel too, so
+`screen $(usbman path-of numaker) 115200` opens the port on it.
 `--id-path-of` answers the same question with the stable name udev builds from the device's
 manufacturer, product and serial number, which does not move when things are re-plugged:
+<!-- cli-test tags=hardware -->
 ````
 $ usbman id-path-of numaker
 /dev/serial/by-id/usb-Nuvoton_Nu-Link2_CMSIS-DAP_13150000000A25020450395D00000FCD-if01
@@ -231,14 +250,16 @@ numaker      0005000C3338511034333935
 myboard      004B00283532510831333430
 pico         648326155B4B110B
 ````
+<!-- cli-test tags=hardware -->
 ````
-usbman reset numaker             # power cycle the Numaker board
-usbman only myboard pico         # those two on, everything else off
-usbman channel-of numaker
+$ usbman reset numaker
+$ usbman only myboard pico
+$ usbman channel-of numaker
 ````
 A nickname can be used anywhere a channel number can, and it works for a device which is
 switched off exactly as its serial number does, through the snapshot below. A name which is
 neither a nickname nor a serial number usbman can find is reported with the nicknames there are:
+<!-- cli-test tags=hardware ret=255 err=3 cmp=test/cli_test_cmp.py -->
 ````
 $ usbman -stm32u5
 ERROR:	No USB device has the serial number 'stm32u5', nor is it a nickname. The nicknames are: myboard, numaker, pico
@@ -253,17 +274,20 @@ look like long before nicknames are considered. Several names for one device are
 Resolving a device means finding it on the USB tree, and a device on a channel which is off is
 not there to be found. `--snapshot` records where everything is while it is still on, so you
 can name it afterwards:
+<!-- cli-test tags=hardware -->
 ````
-usbman +all            # everything up, so everything can be seen
-usbman snapshot        # remember which channel each device is on
+$ usbman +all
+$ usbman snapshot
 ````
 From then on a device can be named even while it is off, which is what lets you switch it back
 on by name:
+<!-- cli-test tags=hardware -->
 ````
-usbman -004B00283532510831333430   # the board goes away
-usbman +004B00283532510831333430   # and comes back, by name
+$ usbman -004B00283532510831333430
+$ usbman +004B00283532510831333430
 ````
 `--list` shows what is on each channel, from the USB tree and from the snapshot together:
+<!-- cli-test tags=hardware -->
 ````
 $ usbman list
 channel  nickname  source    serial                    device

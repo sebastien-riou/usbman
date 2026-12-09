@@ -46,6 +46,29 @@ jobs:
     - name: Test with pytest
       run: |
         pipenv run pytest test
+
+  doc-examples:
+
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+      with:
+        egress-policy: audit
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up Python
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: "3.12"
+    - name: Install usbman and doc-cli-test
+      run: |
+        pip3 install . 'doc-cli-test==0.2.5'
+    - name: Check the usage examples of README.md
+      # CI has no managed hub attached, so the examples tagged hardware are skipped;
+      # run ./test-doc without --disable-tag on a machine which has one.
+      run: |
+        ./test-doc
     # - if: matrix.python-version == '3.12' && runner.os == 'Linux'
     #   name: Doc
     #   run: |
